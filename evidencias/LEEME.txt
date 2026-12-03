@@ -1,0 +1,1 @@
+Aqui se guarda resultados_pruebas.md al ejecutar: python manage.py probar_casos

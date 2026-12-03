@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de películas</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    input[type=text] { padding: .4rem; width: 16rem; }
+    button { padding: .4rem .8rem; }
+    .errores { color: #b00020; }
+    .vacio { color: #555; }
+    li.resultado { margin: .3rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Catálogo de películas</h1>
+
+  {# novalidate y sin maxlength/required en el input: así el rechazo lo hace el backend (no el navegador). #}
+  <form method="get" action="{% url 'buscar' %}" novalidate>
+    <label for="q">Título:</label>
+    <input type="text" id="q" name="q" value="{{ valor_q }}" autocomplete="off">
+    <button type="submit">Buscar</button>
+  </form>
+
+  {% if form.q.errors %}
+    <ul class="errores" id="errores">
+      {% for error in form.q.errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if termino %}
+    {# PUNTO DE ESCAPADO: {{ termino }} pasa por autoescape (< > & ' " se convierten en entidades HTML). #}
+    {# NUNCA usar |safe ni {% autoescape off %} con datos del usuario. #}
+    <p id="termino-consultado">Resultados para: <strong>{{ termino }}</strong></p>
+
+    {% if resultados %}
+      <ul id="lista-resultados">
+        {% for p in resultados %}
+          <li class="resultado">{{ p.titulo }} — {{ p.director }} ({{ p.anio }}, {{ p.genero }})</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="vacio" id="sin-resultados">No se encontraron coincidencias.</p>
+    {% endif %}
+  {% endif %}
+</body>
+</html>
